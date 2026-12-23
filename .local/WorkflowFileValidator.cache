@@ -1,0 +1,11 @@
+#format 2
+Framework/CloseAllApplications.xaml|639268034160000000
+Framework/KillAllProcesses.xaml|639268034160000000
+Framework/InitAllApplications.xaml|639268034160000000
+Framework/RetryCurrentTransaction.xaml|639268034160000000
+Framework/TakeScreenshot.xaml|639268034160000000
+Framework/InitAllSettings.xaml|639268034160000000
+Framework/Process.xaml|639336053944341345
+Framework/GetTransactionData.xaml|639336166199238582
+Framework/SetTransactionStatus.xaml|639336073503546886
+Main.xaml|639336220396678010

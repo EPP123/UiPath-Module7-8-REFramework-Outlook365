@@ -1,0 +1,6 @@
+{
+  "Name": "Module7_REFramework_Demo",
+  "ProjectType": "Process",
+  "Description": "Robotic Enterprise Framework",
+  "MainFile": "Main.xaml"
+}
