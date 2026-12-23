@@ -1,42 +1,68 @@
-### REFrameWork Template ###
-**Robotic Enterprise Framework**
+# UiPath REFramework – Transaction Processing & Outlook 365 Email Automation
 
-* Built on top of *Transactional Business Process* template
-* Uses *State Machine* layout for the phases of automation project
-* Offers high level logging, exception handling and recovery
-* Keeps external settings in the *Data/Config.json* file; the transaction queue is selected on *Get Transaction Item* and recorded as a resource
-* Pulls credentials from Orchestrator assets
-* Gets transaction data from Orchestrator queue and updates back status
-* Takes screenshots in case of system exceptions
+An end-to-end **Robotic Enterprise Framework (REFramework)** automation built in **UiPath Studio** that processes transaction records, handles Business Rule Exceptions cleanly, generates an Excel summary report, and distributes it securely via **Microsoft Outlook 365 (OAuth / Broker-based)**.
 
+---
 
-### How It Works ###
+## 📌 Project Overview
 
-1. **INITIALIZE PROCESS**
- + ./Framework/*InitAllSettings* - Load configuration data (settings and constants) from the Data/Config.json file
- + ./Framework/*InitiAllApplications* - Open and login to applications used throughout the process
+This project covers **Module 7 & Module 8** hands-on concepts, implementing a config-driven, fault-tolerant transactional workflow without hardcoded credentials or legacy Outlook dependencies.
 
-2. **GET TRANSACTION DATA**
- + ./Framework/*GetTransactionData* - Fetches transactions from the Orchestrator queue selected on *Get Transaction Item* or any other configured data source
+### Key Highlights
+- **REFramework State Machine:** Complete lifecycle (`Initialization` → `Get Transaction Data` → `Process Transaction` → `End Process`).
+- **Dynamic Transaction Retrieval:** Iterates through transaction rows with stable IDs (`TXN-101` to `TXN-104`).
+- **Exception Handling:** Catches and logs expected `BusinessRuleException` scenarios (e.g., `TXN-102` – invalid negative amount) without crashing the bot or retrying unnecessarily.
+- **Automated Excel Reporting:** Exports processed results, statuses, remarks, and timestamps to `Transaction_Summary_Report.xlsx`.
+- **Secure Email Automation:** Uses **Use Outlook 365** (`Use Broker` / OAuth) + **Send Email** to deliver the Excel report with `To`, `Cc`, and attachment—no hardcoded passwords.
+- **Config-Driven Design:** Stores runtime settings (`ReportEmailTo`, `ReportEmailSubject`, `ReportPath`) in `Data/Config.json`.
 
-3. **PROCESS TRANSACTION**
- + *Process* - Process trasaction and invoke other workflows related to the process being automated 
- + ./Framework/*SetTransactionStatus* - Updates the status of the processed transaction (Orchestrator transactions by default): Success, Business Rule Exception or System Exception
+---
 
-4. **END PROCESS**
- + ./Framework/*CloseAllApplications* - Logs out and closes applications used throughout the process
+## ⚙️ Architecture & Workflow
 
+1. **Initialization (`InitAllSettings.xaml` & `InitAllApplications.xaml`)**
+   - Loads runtime parameters from `Data/Config.json` into the `Config` dictionary.
+   - Loads transaction data into a `DataTable`.
+2. **Get Transaction Data (`GetTransactionData.xaml`)**
+   - Dynamically fetches the next transaction row (`in_TransactionNumber`) until all rows are processed.
+3. **Process Transaction (`Process.xaml`)**
+   - Validates each transaction amount.
+   - Adds transaction details and status to `io_dt_OutputReport`.
+   - Throws `BusinessRuleException` for invalid negative amounts (`TXN-102`).
+4. **Set Transaction Status (`SetTransactionStatus.xaml`)**
+   - Logs **Success**, **Business Rule Exception**, or **System Exception** outcomes clearly.
+5. **End Process (`Main.xaml`)**
+   - Exports the consolidated report to `Transaction_Summary_Report.xlsx`.
+   - Sends the summary email with the attached report via **Use Outlook 365** (`Exchange`) to configured recipients (`To` and `Cc`).
 
-### For New Project ###
+---
 
-1. Check the Data/Config.json file and add/customize any required settings and constants
-2. Implement InitAllApplications.xaml and CloseAllApplications.xaml workflows, reading any values they need from the Config dictionary
-3. Implement GetTransactionData.xaml and SetTransactionStatus.xaml according to the transaction type being used (Orchestrator queues by default)
-4. Implement Process.xaml workflow and invoke other workflows related to the process being automated
+## 📊 Sample Output (`Transaction_Summary_Report.xlsx`)
 
+| TransactionID | CustomerName | Amount | Status | Remarks |
+| :--- | :--- | :---: | :--- | :--- |
+| TXN-101 | Ekta | 500 | Success | Processed |
+| TXN-102 | Akshita | -100 | BusinessRuleException | Invalid negative amount |
+| TXN-103 | Priya | 1200 | Success | Processed |
+| TXN-104 | Sneha | 800 | Success | Processed |
 
-### For Coding Agents ###
+---
 
-The guide for coding agents (Claude Code, Codex, Cursor and others) is `Framework/AGENTS.md`, with an
-identical `Framework/CLAUDE.md`. It is kept there because Studio replaces the project-root
-`AGENTS.md` and `CLAUDE.md` with its own generic files when it creates a project.
+## 🛠️ Tech Stack & Prerequisites
+
+- **Platform:** UiPath Studio (Windows compatibility)
+- **Framework:** UiPath Robotic Enterprise Framework (REFramework)
+- **Language:** VB.NET expressions
+- **Packages:**
+  - `UiPath.System.Activities`
+  - `UiPath.Excel.Activities`
+  - `UiPath.Mail.Activities` (Microsoft Outlook 365 / Use Broker)
+- **Account:** Valid Microsoft 365 account authenticated via OAuth
+
+---
+
+## 🚀 How to Run
+
+1. Clone this repository:
+   ```bash
+   git clone [https://github.com/EPP123/UiPath-Module7-8-REFramework-Outlook365.git](https://github.com/EPP123/UiPath-Module7-8-REFramework-Outlook365.git)
